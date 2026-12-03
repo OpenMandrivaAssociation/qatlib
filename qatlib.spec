@@ -21,6 +21,7 @@ BuildRequires:  autoconf-archive
 BuildRequires:  make
 BuildRequires:  libtool
 BuildRequires:  pkgconfig(libsystemd)
+BuildRequires:	pkgconfig(numa)
 BuildRequires:  pkgconfig(openssl)
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  pkgconfig(zlib)
