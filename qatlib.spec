@@ -1,4 +1,4 @@
-%define major 3
+%define major 4
 
 %define libname	%mklibname %{name} %{major}
 %define devname	%mklibname -d %{name}
@@ -15,13 +15,11 @@ URL:              https://github.com/intel/qatlib
 Source0:          https://github.com/intel/qatlib/archive/%{version}/%{name}-%{version}.tar.gz
 Source1:          qatlib.sysusers
 
-BuildRequires:	libtool-base
 BuildRequires:	slibtool
 BuildRequires:  autoconf
 BuildRequires:  automake
 BuildRequires:  autoconf-archive
 BuildRequires:  make
-BuildRequires:  libtool
 BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:	pkgconfig(numa)
 BuildRequires:  pkgconfig(openssl)
@@ -34,7 +32,7 @@ Requires:       %{libname} = %{EVRD}
 
 %description
 Intel QuickAssist Technology (Intel QAT) provides hardware acceleration
-for offloading secpkgurity, authentication and compression services from the
+for offloading security, authentication and compression services from the
 CPU, thus significantly increasing the performance and efficiency of
 standard platform solutions.
 
@@ -49,10 +47,11 @@ Intel QuickAssist devices and expose the Intel QuickAssist APIs.
 Summary:        Library for Intel QuickAssist Technology (Intel QAT) provides hardware acceleration for offloading.
 Group:          System/Libraries
 Requires:       %{name} = %{EVRD}
+Obsoletes:      %{mklibname %{name} 2} < %{version}
 
 %description -n %{libname}
 Intel QuickAssist Technology (Intel QAT) provides hardware acceleration
-for offloading secpkgurity, authentication and compression services from the
+for offloading security, authentication and compression services from the
 CPU, thus significantly increasing the performance and efficiency of
 standard platform solutions.
 
@@ -73,20 +72,21 @@ that use the Intel QuickAssist APIs.
 #export CXX=g++
 autoreconf -vif
 # The CRC assembler is x86 nasm. Other architectures use the C fallback.
+# Sample programs are not packaged, and several of them use deprecated
+# OpenSSL calls that are not part of the library.
 %ifarch x86_64 znver1
-%configure
+%configure --disable-samples
 %else
-%configure --disable-fast-crc-in-assembler
+%configure --disable-fast-crc-in-assembler --disable-samples
 %endif
-sed -i 's|^hardcode_libdir_flag_spec=.*|hardcode_libdir_flag_spec=""|g' libtool
-sed -i 's|^runpath_var=LD_RUN_PATH|runpath_var=DIE_RPATH_DIE|g' libtool
-sed -i -e 's! -shared ! -Wl,--as-needed\0!g' libtool
+# slibtool does not write a libtool script, so the old rpath edits of
+# that script are dropped. The configure wrapper already disables rpath.
 %make_build LIBTOOL=slibtool
 
 %install
 %make_install LIBTOOL=slibtool
-rm %{buildroot}/%{_libdir}/libqat.la
-rm %{buildroot}/%{_libdir}/libusdm.la
+rm -f %{buildroot}%{_libdir}/libqat.la %{buildroot}%{_libdir}/libusdm.la
+rm -f %{buildroot}%{_mandir}/man7/cpa_sample_code.7*
 install -D -m 644 %{SOURCE1} %{buildroot}%{_sysusersdir}/qat.conf
 
 %files
@@ -95,6 +95,7 @@ install -D -m 644 %{SOURCE1} %{buildroot}%{_sysusersdir}/qat.conf
 %{_sbindir}/qatmgr
 %{_sbindir}/qat_init.sh
 %{_unitdir}/qat.service
+%{_udevrulesdir}/99-qat-vfio.rules
 %{_mandir}/man8/qat_init.sh.8*
 %{_mandir}/man8/qatmgr.8*
 
@@ -105,4 +106,5 @@ install -D -m 644 %{SOURCE1} %{buildroot}%{_sysusersdir}/qat.conf
 %files -n %{devname}
 %{_libdir}/libqat.so
 %{_libdir}/libusdm.so
+%{_libdir}/pkgconfig/*.pc
 %{_includedir}/qat
