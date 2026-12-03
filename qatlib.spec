@@ -17,6 +17,8 @@ BuildRequires:	libtool-base
 BuildRequires:	slibtool
 BuildRequires:  autoconf
 BuildRequires:  automake
+BuildRequires:  autoconf-archive
+BuildRequires:  make
 BuildRequires:  libtool
 BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:  pkgconfig(openssl)
