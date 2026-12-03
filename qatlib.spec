@@ -70,7 +70,8 @@ that use the Intel QuickAssist APIs.
 %build
 #export CC=gcc
 #export CXX=g++
-autoreconf -vif
+# LT_INIT is defined in slibtool's m4 directory, which aclocal does not search.
+LIBTOOLIZE=slibtoolize autoreconf -vif -I %{_datadir}/slibtool
 # The CRC assembler is x86 nasm. Other architectures use the C fallback.
 # Sample programs are not packaged, and several of them use deprecated
 # OpenSSL calls that are not part of the library.
