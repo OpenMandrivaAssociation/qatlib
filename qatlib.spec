@@ -14,6 +14,8 @@ License:          BSD and (BSD or GPLv2)
 URL:              https://github.com/intel/qatlib
 Source0:          https://github.com/intel/qatlib/archive/%{version}/%{name}-%{version}.tar.gz
 Source1:          qatlib.sysusers
+# aarch64 is 64-bit, but the non-x86_64 fallback is 32-bit x86 assembly.
+Patch0:           qatlib-26.02.0-aarch64.patch
 
 BuildRequires:	slibtool
 BuildRequires:  autoconf

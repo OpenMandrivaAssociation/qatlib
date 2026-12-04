@@ -1,0 +1,51 @@
+--- a/quickassist/lookaside/access_layer/src/common/include/lac_common.h
++++ b/quickassist/lookaside/access_layer/src/common/include/lac_common.h
+@@ -45,7 +45,7 @@
+ #include "cpa_cy_im.h"
+ 
+ #ifndef ICP_KERNEL64_USER32
+-#ifdef __x86_64__
++#if defined(__x86_64__) || defined(__aarch64__)
+ #define LAC_ARCH_UINT Cpa64U
+ #define LAC_ARCH_INT Cpa64S
+ #else
+--- a/quickassist/lookaside/access_layer/src/qat_direct/include/adf_platform_common.h
++++ b/quickassist/lookaside/access_layer/src/qat_direct/include/adf_platform_common.h
+@@ -195,7 +195,7 @@
+     } while (0);
+ #define adf_memcpy64 adf_memcpy64_64
+ #define adf_memcpy128 adf_memcpy64_128
+-#else
++#elif defined(__i386__)
+ /*
+  * 32bit versions of fast memcpy
+  */
+@@ -243,6 +243,17 @@
+     } while (0);
+ #define adf_memcpy64 adf_memcpy32_64
+ #define adf_memcpy128 adf_memcpy32_128
++#else
++#define adf_memcpy64(dst, src)                                                 \
++    do                                                                         \
++    {                                                                          \
++        __builtin_memcpy((dst), (src), 64);                                    \
++    } while (0)
++#define adf_memcpy128(dst, src)                                                \
++    do                                                                         \
++    {                                                                          \
++        __builtin_memcpy((dst), (src), 128);                                   \
++    } while (0)
+ #endif
+ 
+ /* modulo function that doesn't use slow divide operation */
+--- a/quickassist/utilities/libusdm_drv/user_space/vfio/qae_mem_utils_vfio.c
++++ b/quickassist/utilities/libusdm_drv/user_space/vfio/qae_mem_utils_vfio.c
+@@ -31,7 +31,7 @@
+ /**************************************************************************
+                                    macro
+ **************************************************************************/
+-#ifdef __x86_64__
++#if defined(__x86_64__) || defined(__aarch64__)
+ #define IOVA_BITS 39
+ #else
+ #define IOVA_BITS 32
